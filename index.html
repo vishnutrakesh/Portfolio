@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#090a09" />
+  <title>vishnutrakesh</title>
+  <meta name="description" content="Personal developer portfolio." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="grid-light" aria-hidden="true"></div>
+  <canvas class="life" aria-hidden="true"></canvas>
+
+  <header class="site-header">
+    <a class="brand" href="#home" aria-label="Go to homepage">&lt;Vishnu T Rakesh<span>/&gt;</span></a>
+    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">MENU +</button>
+    <nav class="nav" id="site-nav" aria-label="Main navigation">
+      <a href="#home" class="active">Home</a>
+      <a href="#work">Work</a>
+      <a href="#about">About</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero" id="home">
+      <div class="ambient-orb" aria-hidden="true"></div>
+      <span class="grid-spark spark-one" aria-hidden="true"></span>
+      <span class="grid-spark spark-two" aria-hidden="true"></span>
+      <span class="grid-spark spark-three" aria-hidden="true"></span>
+      <div class="hero-content">
+        <p class="eyebrow"><span class="comment">/*</span> Currently relaxing after IATs <span class="comment">*/</span></p>
+        <h1>
+          <span class="headline-main">Hi, I'm Vishnu T Rakesh.</span>
+          <span class="headline-muted">I like coding.</span>
+        </h1>
+        <p class="intro">
+          A 5th semester ECE student at CMR Institute of Technology, curious about technology and passionate about coding and building things. I enjoy working on both software and hardware projects.
+        </p>
+        <a class="primary-link" href="#work">View Work <span class="arrow">→</span></a>
+      </div>
+    </section>
+
+    <section class="content-section" id="work">
+      <div class="section-inner">
+        <p class="section-label">/* 01 — SELECTED WORK */</p>
+        <h2 class="section-title">Things I've built.</h2>
+        <div class="cards">
+          <!-- Card: IoT-Fleet-Inspector. Image: images/iot-fleet-inspector.png -->
+          <a class="card" href="https://github.com/vishnutrakesh/IoT-Fleet-Inspector" target="_blank" rel="noopener">
+            <div class="card-image"><span>images/iotfleet.png</span><img src="images/iotfleet.png" alt="IoT-Fleet-Inspector preview" onerror="this.remove()"></div>
+            <div class="card-body">
+              <h3>IoT-Fleet-Inspector</h3>
+              <!-- Edit the description here -->
+              <p>IoT Fleet Inspector that reads parameters like temperature, humidity, fan speed, power; and performs automated actions accordingly.</p>
+            </div>
+          </a>
+          <!-- Card: Custom-8-Bit-RISC-Microcontroller-Verilog. Image: images/risc-microcontroller.png -->
+          <a class="card" href="https://github.com/vishnutrakesh/Custom-8-Bit-RISC-Microcontroller-Verilog" target="_blank" rel="noopener">
+            <div class="card-image"><span>images/risc.png</span><img src="images/risc.png" alt="Custom-8-Bit-RISC-Microcontroller-Verilog preview" onerror="this.remove()"></div>
+            <div class="card-body">
+              <h3>Custom-8-Bit-RISC-Microcontroller-Verilog</h3>
+              <!-- Edit the description here -->
+              <p>A custom designed 8 Bit RISC Microcontroller implemented in verilog, featuring ALU, register file, control unit, instruction memory, GPIO interface, and timer peripheral. Simulated and verified using testbench with memory-mapped I/O architecture.</p>
+            </div>
+          </a>
+          <!-- Card: Hand-Gesture-Recognition. Image: images/hand-gesture-recognition.png -->
+          <a class="card" href="https://github.com/vishnutrakesh/Hand-Gesture-Recognition" target="_blank" rel="noopener">
+            <div class="card-image"><span>images/handgesture.png</span><img src="images/handgesture.png" alt="Hand-Gesture-Recognition preview" onerror="this.remove()"></div>
+            <div class="card-body">
+              <h3>Hand-Gesture-Recognition</h3>
+              <!-- Edit the description here -->
+              <p>A Hand Gesture Recognition model that uses machine learning and computer vision to classify hand gestures from video input.</p>
+            </div>
+          </a>
+          <!-- Card: Custom-65-Hotswap-Keyboard. Image: images/hotswap-keyboard.png -->
+          <a class="card" href="https://github.com/vishnutrakesh/Custom-65-Hotswap-Keyboard" target="_blank" rel="noopener">
+            <div class="card-image"><span>images/hotswap.png</span><img src="images/hotswap.png" alt="Custom-65-Hotswap-Keyboard preview" onerror="this.remove()"></div>
+            <div class="card-body">
+              <h3>Custom-65-Hotswap-Keyboard</h3>
+              <!-- Edit the description here -->
+              <p>A custom 65% hot-swappable keyboard PCB designed on KiCad 9.0.</p>
+            </div>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section class="content-section" id="about">
+      <div class="section-inner">
+        <p class="section-label">/* 02 — ABOUT */</p>
+        <h2 class="section-title">A little about me.</h2>
+        <div class="about-text">
+          <!-- Replace these two paragraphs with your own -->
+          <p>I'm 20, an Electronics and Communication Engineering student from CMR Institute of Technology with a passion for coding. I also enjoy working on hardware, particularly audio-related hardware. I spend a good amount of my time on the internet, learning about new technologies.</p>
+          <p>I've been coding in Python all my life, however I'm learning other languages like Rust and Java. I also enjoy coding in verilog, and have built a custom 8 Bit RISC Microprocessor using verilog.</p>
+          <p>Beyond academics, I'm actively involved in leadership and technical activities. I've been appointed as the Vice-Chairperson of IEEE Signal Processing Society, CMRIT. I am also a technical member at FOSS Club, CMRIT.</p>
+          <p>When I'm not coding, you can find me playing or watching football. I also enjoy playing video games and listening to music.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="content-section" id="contact">
+      <div class="section-inner">
+        <p class="section-label">/* 03 — GET IN TOUCH */</p>
+        <h2 class="section-title">Let's build something.</h2>
+        <div class-about="contact-text">
+          <p>You can contact me via email at <u><a href="mailto:vishnutrakesh@gmail.com">vishnutrakesh@gmail.com</a></u> or drop a text on Linkedin :)</p>
+        </div>
+        <div class="socials">
+          <a href="https://github.com/vishnutrakesh" target="_blank" rel="noopener" aria-label="GitHub">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38v-1.49c-2.23.48-2.7-1.07-2.7-1.07-.36-.93-.89-1.17-.89-1.17-.73-.5.05-.49.05-.49.8.06 1.23.83 1.23.83.72 1.23 1.88.87 2.33.67.07-.52.28-.87.51-1.07-1.78-.2-3.65-.89-3.65-3.96 0-.87.31-1.59.83-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.03 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.52.56.83 1.27.83 2.15 0 3.08-1.87 3.76-3.66 3.96.29.25.55.74.55 1.49v2.21c0 .21.14.46.55.38A8 8 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+            <span>GitHub</span>
+          </a>
+          <!-- Put your LinkedIn profile address in the href below -->
+          <a href="https://www.linkedin.com/in/vishnutrakesh/" target="_blank" rel="noopener" aria-label="LinkedIn">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M0 1.15C0 .51.53 0 1.18 0h13.64C15.47 0 16 .51 16 1.15v13.7c0 .64-.53 1.15-1.18 1.15H1.18C.53 16 0 15.49 0 14.85zM4.94 13.39V6.17H2.54v7.22zM3.74 5.18c.84 0 1.36-.55 1.36-1.25-.02-.71-.52-1.25-1.34-1.25s-1.36.54-1.36 1.25c0 .7.52 1.25 1.33 1.25zm4.91 8.21V9.36c0-.22.02-.43.08-.59.17-.43.57-.88 1.23-.88.87 0 1.22.66 1.22 1.63v3.87h2.4V9.25c0-2.22-1.18-3.25-2.76-3.25-1.28 0-1.84.71-2.16 1.2v.03h-.02l.02-.03V6.17h-2.4c.03.68 0 7.22 0 7.22z"/></svg>
+            <span>LinkedIn</span>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+
+  <script src="script.js"></script>
+</body>
+</html>
