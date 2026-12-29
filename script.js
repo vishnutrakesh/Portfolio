@@ -97,7 +97,7 @@
       builtWidth = view.w;
       chips = []; traces = [];
       const across = Math.floor(view.w / view.cell), top = Math.floor(scrollY / view.cell);
-      (innerWidth <= 760 ? [[.2, 10], [.8, 11]] : [[.68, 3], [.86, 4], [.76, 7], [.92, 9]]).forEach(([x, y]) => addChip(Math.round(across * x), top + y));
+      (innerWidth <= 760 ? [[.8, 8], [.8, 11], [.7, 8]] : [[.68, 3], [.86, 4], [.76, 7], [.92, 9]]).forEach(([x, y]) => addChip(Math.round(across * x), top + y));
     }
     addEventListener("click", (event) => {
       if (event.target.closest("a, button, p, h1, h2, h3")) return;
