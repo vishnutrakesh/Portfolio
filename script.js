@@ -66,34 +66,77 @@
       ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
     };
 
-    let snake, food, wait = 0;
-    const size = () => view.cell / 2;
-    const random = () => [rand(view.w / size()), Math.ceil(scrollY / size()) + rand(view.h / size() - 1)];
-    const inside = ([x, y]) => x >= 0 && x < Math.floor(view.w / size()) &&
-      y >= Math.floor(scrollY / size()) && y < (scrollY + view.h) / size();
-    function reset() { snake = [random()]; food = random(); }
-    function step() {
-      const taken = (p) => snake.some((s) => s[0] === p[0] && s[1] === p[1]);
-      const away = (p) => Math.abs(p[0] - food[0]) + Math.abs(p[1] - food[1]);
-      const next = [[1,0],[-1,0],[0,1],[0,-1]]
-        .map(([x, y]) => [snake[0][0] + x, snake[0][1] + y])
-        .filter((p) => inside(p) && !taken(p))
-        .sort((a, b) => away(a) - away(b))[0];
-      if (!next || snake.length > 30) return reset();
-      snake.unshift(next);
-      if (away(next) === 0) food = random(); else snake.pop();
+    // Circuit builder
+    const LIMIT = 24;                 // most chips on the page at once
+    let chips = [], traces = [], clock = 0, builtWidth = 0;
+
+    const length = (t) => Math.abs(t.b.x - t.a.x) + Math.abs(t.b.y - t.a.y);
+    // point d grid squares along a trace: across first, then up or down
+    function along(t, d) {
+      const across = Math.abs(t.b.x - t.a.x);
+      return d <= across
+        ? [t.a.x + Math.sign(t.b.x - t.a.x) * d, t.a.y]
+        : [t.b.x, t.a.y + Math.sign(t.b.y - t.a.y) * (d - across)];
+    }
+    function addChip(x, y) {
+      if (chips.some((c) => c.x === x && c.y === y)) return;
+      const chip = { x, y };
+      chips.slice()
+        .sort((a, b) => length({ a, b: chip }) - length({ a: b, b: chip }))
+        .slice(0, 2)
+        .filter((c) => length({ a: c, b: chip }) <= 14)
+        .forEach((c) => traces.push({ a: c, b: chip, grown: 0 }));
+      chips.push(chip);
+      if (chips.length > LIMIT) {
+        const old = chips.shift();
+        traces = traces.filter((t) => t.a !== old && t.b !== old);
+      }
+    }
+    function reset() {
+      if (view.w === builtWidth) return;
+      builtWidth = view.w;
+      chips = []; traces = [];
+      const across = Math.floor(view.w / view.cell), top = Math.floor(scrollY / view.cell);
+      (innerWidth <= 760 ? [[.2, 10], [.8, 11]] : [[.68, 3], [.86, 4], [.76, 7], [.92, 9]]).forEach(([x, y]) => addChip(Math.round(across * x), top + y));
+    }
+    addEventListener("click", (event) => {
+      if (event.target.closest("a, button, p, h1, h2, h3")) return;
+      addChip(Math.round(event.pageX / view.cell), Math.round(event.pageY / view.cell));
+    });
+    function path(t, from, to, alpha, width) {
+      const c = view.cell, corner = Math.abs(t.b.x - t.a.x);
+      const stops = [from, ...(corner > from && corner < to ? [corner] : []), to].map((d) => along(t, d));
+      for (let i = 1; i < stops.length; i++)
+        line(stops[i - 1][0] * c, stops[i - 1][1] * c, stops[i][0] * c, stops[i][1] * c, alpha, width);
     }
     function scene(dt) {
-      if (!inside(snake[0])) reset();
-      if (!inside(food)) food = random();
-      wait += dt;
-      if (wait > .22) { wait = 0; step(); }
-      const s = size();
-      snake.forEach(([x, y], i) => {
-        ctx.fillStyle = `rgba(0,237,69,${i ? .5 * (1 - i / snake.length) + .12 : .8})`;
-        ctx.fillRect(x * s + 3, y * s + 3, s - 6, s - 6);
+      const c = view.cell;
+      clock += dt;
+      traces.forEach((t) => {
+        const total = length(t);
+        t.grown = Math.min(total, t.grown + dt * 8);
+        path(t, 0, t.grown, .3, 1.5);
+        if (t.grown === total) {
+          const head = (clock * 3) % (total + 2);
+          if (head <= total) {
+            path(t, Math.max(0, head - .7), head, .8, 2);
+            const [x, y] = along(t, head);
+            dot(x * c, y * c, 2.5, .9);
+          }
+        }
       });
-      dot((food[0] + .5) * s, (food[1] + .5) * s, 4, .9);
+      chips.forEach((chip) => {
+        const x = chip.x * c, y = chip.y * c;
+        for (const o of [-5, 5]) {
+          line(x - 15, y + o, x + 15, y + o, .55, 2);
+          line(x + o, y - 15, x + o, y + 15, .55, 2);
+        }
+        ctx.fillStyle = "#0e110e";
+        ctx.fillRect(x - 10, y - 10, 20, 20);
+        ctx.strokeStyle = "rgba(0,237,69,.75)";
+        ctx.strokeRect(x - 10, y - 10, 20, 20);
+        dot(x - 5, y - 5, 1.8, .9);
+      });
     }
 
     addEventListener("resize", fit);

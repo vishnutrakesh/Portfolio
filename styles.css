@@ -294,3 +294,9 @@
     .socials span {font-size: 13px;}
         @media (max-width: 760px) { .cards { grid-template-columns: 1fr; } }
       
+
+    /* Hint for the circuit builder */
+    .circuit-hint { margin: 28px 0 0; font: 12px/1.6 var(--mono); color: var(--text); opacity: .45; }
+    .for-touch { display: none; }
+    @media (hover: none) { .for-mouse { display: none; } .for-touch { display: inline; } }
+    @media (prefers-reduced-motion: reduce) { .circuit-hint { display: none; } }
