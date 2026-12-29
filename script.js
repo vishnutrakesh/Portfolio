@@ -87,7 +87,7 @@
       if (!inside(snake[0])) reset();
       if (!inside(food)) food = random();
       wait += dt;
-      if (wait > .11) { wait = 0; step(); }
+      if (wait > .22) { wait = 0; step(); }
       const s = size();
       snake.forEach(([x, y], i) => {
         ctx.fillStyle = `rgba(0,237,69,${i ? .5 * (1 - i / snake.length) + .12 : .8})`;
