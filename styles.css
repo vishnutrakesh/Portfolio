@@ -316,3 +316,5 @@
 
     .status-dot { display: inline-block; width: 8px; height: 8px; margin-right: 10px; border-radius: 50%;
       background: var(--green); box-shadow: 0 0 6px 2px rgba(0,237,69,.7), 0 0 16px 5px rgba(0,237,69,.3); }
+
+    @media (prefers-reduced-motion: reduce) { .circuit-hint { display: block; } }

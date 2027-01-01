@@ -14,164 +14,92 @@ const menuButton = document.querySelector(".menu-toggle");
       document.documentElement.style.setProperty("--cell", `${cell}px`);
       light.style.height = `${document.body.offsetHeight}px`;
     }
-    addEventListener("pointermove", (event) => {
-      if (event.pointerType === "touch") return;
-      pointer = { x: event.clientX, y: event.clientY };
-      light.style.opacity = 1;
-      moveLight();
-    });
-    document.documentElement.addEventListener("pointerleave", () => { light.style.opacity = 0; });
     addEventListener("scroll", moveLight, { passive: true });
     new ResizeObserver(resize).observe(document.body);
     addEventListener("resize", resize);
     resize();
 
+    // Constellations
     const canvas = document.querySelector(".life");
     const ctx = canvas.getContext("2d");
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const rand = (n) => Math.floor(Math.random() * n);
-    const view = {};
-    let last = 0;
+    const REACH = 170, LINK = 125;   // cursor radius, longest connection (px)
+    let stars = [], w = 0, h = 0, scrolling = false, scrollTimer;
 
     function fit() {
       const ratio = devicePixelRatio || 1;
-      view.w = canvas.clientWidth;
-      view.h = canvas.clientHeight;
-      view.cell = innerWidth <= 760 ? 58 : Math.round(innerWidth * .04);
-      canvas.width = view.w * ratio;
-      canvas.height = view.h * ratio;
-      reset();
+      const oldW = w, oldH = h;
+      w = canvas.clientWidth; h = canvas.clientHeight;
+      canvas.width = w * ratio; canvas.height = h * ratio;
+      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+      // phone address bars change the height while scrolling: keep the same stars
+      if (w === oldW && oldH) stars.forEach((s) => { s.y *= h / oldH; });
+      else stars = Array.from({ length: Math.min(110, Math.max(40, Math.round(w * h / 11000))) }, () => ({
+        x: Math.random() * w, y: Math.random() * h,
+        vx: (Math.random() - .5) * 8, vy: (Math.random() - .5) * 8,
+        r: Math.random() + .8
+      }));
+      if (still) draw();
     }
+    function draw() {
+      ctx.clearRect(0, 0, w, h);
+      const near = [];
+      stars.forEach((s) => {
+        const pull = pointer && !scrolling ? Math.max(0, 1 - Math.hypot(s.x - pointer.x, s.y - pointer.y) / REACH) : 0;
+        if (pull) near.push({ s, pull });
+        ctx.fillStyle = `rgba(0,237,69,${.4 + pull * .6})`;
+        ctx.beginPath(); ctx.arc(s.x, s.y, s.r + pull, 0, Math.PI * 2); ctx.fill();
+      });
+      ctx.lineWidth = .7;
+      near.forEach((p, i) => near.slice(i + 1).forEach((q) => {
+        const d = Math.hypot(p.s.x - q.s.x, p.s.y - q.s.y);
+        if (d > LINK) return;
+        ctx.strokeStyle = `rgba(0,237,69,${(1 - d / LINK) * Math.min(1, (p.pull + q.pull) * 1.5)})`;
+        ctx.beginPath(); ctx.moveTo(p.s.x, p.s.y); ctx.lineTo(q.s.x, q.s.y); ctx.stroke();
+      }));
+    }
+    let last = 0;
     function frame(time) {
       const dt = Math.min((time - last) / 1000, .05);
       last = time;
-      const ratio = devicePixelRatio || 1;
-      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-      ctx.clearRect(0, 0, view.w, view.h);
-      ctx.translate(-scrollX, -scrollY);
-      scene(dt);
+      stars.forEach((s) => {
+        s.x = (s.x + s.vx * dt + w) % w;
+        s.y = (s.y + s.vy * dt + h) % h;
+      });
+      draw();
       requestAnimationFrame(frame);
     }
-    const visible = (x, y) => x >= -2 && x <= view.w / view.cell + 2 &&
-      y >= scrollY / view.cell - 2 && y <= (scrollY + view.h) / view.cell + 2;
-    const spot = () => [rand(view.w / view.cell + 1), Math.floor(scrollY / view.cell) + rand(view.h / view.cell + 1)];
-    const line = (a, b, c, d, alpha, width = 2) => {
-      ctx.strokeStyle = `rgba(0,237,69,${alpha})`;
-      ctx.lineWidth = width;
-      ctx.beginPath(); ctx.moveTo(a, b); ctx.lineTo(c, d); ctx.stroke();
-    };
-    const dot = (x, y, r, alpha) => {
-      ctx.fillStyle = `rgba(0,237,69,${alpha})`;
-      ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
-    };
 
-    // Circuit builder
-    // boxes (in page coordinates) around every line of text, plus cards and links
-    function textBoxes() {
-      const boxes = [], range = document.createRange();
-      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-      while (walker.nextNode()) {
-        const node = walker.currentNode;
-        if (!node.textContent.trim() || node.parentElement.closest("script, style")) continue;
-        range.selectNodeContents(node);
-        boxes.push(...range.getClientRects());
-      }
-      document.querySelectorAll(".card, .socials a, .primary-link, .site-header")
-        .forEach((el) => boxes.push(el.getBoundingClientRect()));
-      return boxes.map((r) => ({ left: r.left + scrollX, right: r.right + scrollX, top: r.top + scrollY, bottom: r.bottom + scrollY }));
+    // one pointer for mouse, pen and finger
+    function point(x, y) {
+      pointer = { x, y };
+      light.style.opacity = 1;
+      moveLight();
+      if (still) draw();
     }
-    const hits = (boxes, x, y, pad) => boxes.some((r) =>
-      x > r.left - pad && x < r.right + pad && y > r.top - pad && y < r.bottom + pad);
-    function clearPath(boxes, t) {
-      for (let d = 0, end = length(t); d <= end; d += .1) {
-        const [x, y] = along(t, d);
-        if (hits(boxes, x * view.cell, y * view.cell, 6)) return false;
-      }
-      return true;
+    function release() {
+      pointer = null;
+      light.style.opacity = 0;
+      if (still) draw();
     }
-    const LIMIT = 24;                 // most chips on the page at once
-    let chips = [], traces = [], clock = 0, builtWidth = 0;
+    addEventListener("pointermove", (e) => { if (e.pointerType !== "touch") point(e.clientX, e.clientY); });
+    document.documentElement.addEventListener("pointerleave", (e) => { if (e.pointerType !== "touch") release(); });
+    // touch events keep firing while the page scrolls
+    const finger = (e) => point(e.touches[0].clientX, e.touches[0].clientY);
+    addEventListener("touchstart", finger, { passive: true });
+    addEventListener("touchmove", finger, { passive: true });
+    addEventListener("touchend", release);
+    addEventListener("touchcancel", release);
 
-    const length = (t) => Math.abs(t.b.x - t.a.x) + Math.abs(t.b.y - t.a.y);
-    // point d grid squares along a trace: across first, then up or down
-    function along(t, d) {
-      const across = Math.abs(t.b.x - t.a.x);
-      return d <= across
-        ? [t.a.x + Math.sign(t.b.x - t.a.x) * d, t.a.y]
-        : [t.b.x, t.a.y + Math.sign(t.b.y - t.a.y) * (d - across)];
-    }
-    function addChip(x, y) {
-      if (chips.some((c) => c.x === x && c.y === y)) return false;
-      const boxes = textBoxes();
-      if (hits(boxes, x * view.cell, y * view.cell, 18)) return false;
-      const chip = { x, y };
-      chips.slice()
-        .sort((a, b) => length({ a, b: chip }) - length({ a: b, b: chip }))
-        .filter((c) => length({ a: c, b: chip }) <= 14 && clearPath(boxes, { a: c, b: chip }))
-        .slice(0, 2)
-        .forEach((c) => traces.push({ a: c, b: chip, grown: 0 }));
-      chips.push(chip);
-      if (chips.length > LIMIT) {
-        const old = chips.shift();
-        traces = traces.filter((t) => t.a !== old && t.b !== old);
-      }
-      return true;
-    }
-    function reset() {
-      if (view.w === builtWidth) return;
-      builtWidth = view.w;
-      chips = []; traces = [];
-      const across = Math.floor(view.w / view.cell), top = Math.floor(scrollY / view.cell);
-      (innerWidth <= 760 ? [[.8, 8], [.8, 11], [.7, 8]] : [[.68, 3], [.86, 4], [.76, 7], [.92, 9]]).forEach(([x, y]) => {
-        // if a starting spot is taken by text, try further down
-        for (let down = 0; down < 8; down++)
-          if (addChip(Math.round(across * x), top + y + down)) break;
-      });
-    }
-    addEventListener("click", (event) => {
-      if (event.target.closest("a, button, p, h1, h2, h3")) return;
-      addChip(Math.round(event.pageX / view.cell), Math.round(event.pageY / view.cell));
-    });
-    function path(t, from, to, alpha, width) {
-      const c = view.cell, corner = Math.abs(t.b.x - t.a.x);
-      const stops = [from, ...(corner > from && corner < to ? [corner] : []), to].map((d) => along(t, d));
-      for (let i = 1; i < stops.length; i++)
-        line(stops[i - 1][0] * c, stops[i - 1][1] * c, stops[i][0] * c, stops[i][1] * c, alpha, width);
-    }
-    function scene(dt) {
-      const c = view.cell;
-      clock += dt;
-      traces.forEach((t) => {
-        const total = length(t);
-        t.grown = Math.min(total, t.grown + dt * 8);
-        path(t, 0, t.grown, .3, 1.5);
-        if (t.grown === total) {
-          const head = (clock * 3) % (total + 2);
-          if (head <= total) {
-            path(t, Math.max(0, head - .7), head, .8, 2);
-            const [x, y] = along(t, head);
-            dot(x * c, y * c, 2.5, .9);
-          }
-        }
-      });
-      chips.forEach((chip) => {
-        const x = chip.x * c, y = chip.y * c;
-        for (const o of [-5, 5]) {
-          line(x - 15, y + o, x + 15, y + o, .55, 2);
-          line(x + o, y - 15, x + o, y + 15, .55, 2);
-        }
-        ctx.fillStyle = "#0e110e";
-        ctx.fillRect(x - 10, y - 10, 20, 20);
-        ctx.strokeStyle = "rgba(0,237,69,.75)";
-        ctx.strokeRect(x - 10, y - 10, 20, 20);
-        dot(x - 5, y - 5, 1.8, .9);
-      });
-    }
+    addEventListener("scroll", () => {
+      scrolling = true;
+      if (still) draw();
+      clearTimeout(scrollTimer);
+      scrollTimer = setTimeout(() => { scrolling = false; if (still) draw(); }, 200);
+    }, { passive: true });
 
     addEventListener("resize", fit);
     fit();
-    // text moves once the web fonts load, so place the starting chips again
-    document.fonts.ready.then(() => { builtWidth = 0; reset(); });
     if (!still) requestAnimationFrame(frame);
 
     menuButton.addEventListener("click", () => {
@@ -215,7 +143,7 @@ const menuButton = document.querySelector(".menu-toggle");
         link.target = "_blank";
         link.rel = "noopener";
         link.textContent = repo.name;
-        statusLine.replaceChildren("Last pushed to ", link, " on GitHub, ", ` ${ago(repo.pushed_at)}`);
+        statusLine.replaceChildren("Last pushed to ", link, ` ${ago(repo.pushed_at)}`);
         statusLine.parentElement.style.visibility = "visible";
       })
       .catch(() => {});   // offline or rate-limited: the line stays hidden
