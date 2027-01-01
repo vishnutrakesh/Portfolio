@@ -143,7 +143,7 @@ const menuButton = document.querySelector(".menu-toggle");
         link.target = "_blank";
         link.rel = "noopener";
         link.textContent = repo.name;
-        statusLine.replaceChildren("Last pushed to ", link, ` ${ago(repo.pushed_at)}`);
+        statusLine.replaceChildren("Last pushed to ", link, "on Github, " ` ${ago(repo.pushed_at)}`);
         statusLine.parentElement.style.visibility = "visible";
       })
       .catch(() => {});   // offline or rate-limited: the line stays hidden
