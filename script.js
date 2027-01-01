@@ -191,4 +191,31 @@ const menuButton = document.querySelector(".menu-toggle");
     });
 
     const year = document.getElementById("year");
-    if (year) year.textContent = new Date().getFullYear();  
+    if (year) year.textContent = new Date().getFullYear();
+  
+    // Status line: most recently pushed public repo
+    const GITHUB_USER = "vishnutrakesh";
+    const statusLine = document.getElementById("status");
+
+    function ago(date) {
+      const seconds = Math.round((new Date(date) - Date.now()) / 1000);
+      const format = new Intl.RelativeTimeFormat("en", { numeric: "auto" });
+      for (const [unit, size] of [["year", 31536000], ["month", 2592000], ["day", 86400], ["hour", 3600], ["minute", 60]])
+        if (Math.abs(seconds) >= size) return format.format(Math.round(seconds / size), unit);
+      return "just now";
+    }
+
+    fetch(`https://api.github.com/users/${GITHUB_USER}/repos?sort=pushed&per_page=10`)
+      .then((response) => (response.ok ? response.json() : Promise.reject(response.status)))
+      .then((repos) => {
+        const repo = repos.find((r) => !r.fork);
+        if (!repo) return;
+        const link = document.createElement("a");
+        link.href = repo.html_url;
+        link.target = "_blank";
+        link.rel = "noopener";
+        link.textContent = repo.name;
+        statusLine.replaceChildren("Last pushed to ", link, " on GitHub, ", ` ${ago(repo.pushed_at)}`);
+        statusLine.parentElement.style.visibility = "visible";
+      })
+      .catch(() => {});   // offline or rate-limited: the line stays hidden
