@@ -1,5 +1,4 @@
-
-    :root {
+:root {
       --bg: #090a09;
       --panel: #0d0f0d;
       --text: #f1f2f0;
@@ -300,3 +299,15 @@
     .for-touch { display: none; }
     @media (hover: none) { .for-mouse { display: none; } .for-touch { display: inline; } }
     @media (prefers-reduced-motion: reduce) { .circuit-hint { display: none; } }
+
+    /* Experience */
+    .job { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 32px; margin-top: 36px; padding-top: 28px; border-top: 1px solid var(--line); }
+    .job-date { margin: 8px 0 0; font: 13px/1.6 var(--mono); color: var(--green); text-align: right; white-space: nowrap; }
+    .job h3 { margin: 0; font-size: clamp(24px, 2.6vw, 32px); line-height: 1.2; letter-spacing: -.035em; }
+    .job-role { margin: 8px 0 18px; font-size: 17px; font-weight: 600; color: var(--muted); }
+    .job ul { max-width: 720px; margin: 0; padding-left: 18px; line-height: 1.7; color: #b8bbb8; }
+    .job li + li { margin-top: 8px; }
+    @media (max-width: 760px) {
+      .job { grid-template-columns: 1fr; gap: 12px; }
+      .job-date { order: -1; margin: 0; text-align: left; }
+    }

@@ -1,5 +1,4 @@
-
-    const menuButton = document.querySelector(".menu-toggle");
+const menuButton = document.querySelector(".menu-toggle");
     const navigation = document.querySelector(".nav");
 
     const light = document.querySelector(".grid-light");
@@ -67,6 +66,29 @@
     };
 
     // Circuit builder
+    // boxes (in page coordinates) around every line of text, plus cards and links
+    function textBoxes() {
+      const boxes = [], range = document.createRange();
+      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      while (walker.nextNode()) {
+        const node = walker.currentNode;
+        if (!node.textContent.trim() || node.parentElement.closest("script, style")) continue;
+        range.selectNodeContents(node);
+        boxes.push(...range.getClientRects());
+      }
+      document.querySelectorAll(".card, .socials a, .primary-link, .site-header")
+        .forEach((el) => boxes.push(el.getBoundingClientRect()));
+      return boxes.map((r) => ({ left: r.left + scrollX, right: r.right + scrollX, top: r.top + scrollY, bottom: r.bottom + scrollY }));
+    }
+    const hits = (boxes, x, y, pad) => boxes.some((r) =>
+      x > r.left - pad && x < r.right + pad && y > r.top - pad && y < r.bottom + pad);
+    function clearPath(boxes, t) {
+      for (let d = 0, end = length(t); d <= end; d += .1) {
+        const [x, y] = along(t, d);
+        if (hits(boxes, x * view.cell, y * view.cell, 6)) return false;
+      }
+      return true;
+    }
     const LIMIT = 24;                 // most chips on the page at once
     let chips = [], traces = [], clock = 0, builtWidth = 0;
 
@@ -79,25 +101,32 @@
         : [t.b.x, t.a.y + Math.sign(t.b.y - t.a.y) * (d - across)];
     }
     function addChip(x, y) {
-      if (chips.some((c) => c.x === x && c.y === y)) return;
+      if (chips.some((c) => c.x === x && c.y === y)) return false;
+      const boxes = textBoxes();
+      if (hits(boxes, x * view.cell, y * view.cell, 18)) return false;
       const chip = { x, y };
       chips.slice()
         .sort((a, b) => length({ a, b: chip }) - length({ a: b, b: chip }))
+        .filter((c) => length({ a: c, b: chip }) <= 14 && clearPath(boxes, { a: c, b: chip }))
         .slice(0, 2)
-        .filter((c) => length({ a: c, b: chip }) <= 14)
         .forEach((c) => traces.push({ a: c, b: chip, grown: 0 }));
       chips.push(chip);
       if (chips.length > LIMIT) {
         const old = chips.shift();
         traces = traces.filter((t) => t.a !== old && t.b !== old);
       }
+      return true;
     }
     function reset() {
       if (view.w === builtWidth) return;
       builtWidth = view.w;
       chips = []; traces = [];
       const across = Math.floor(view.w / view.cell), top = Math.floor(scrollY / view.cell);
-      (innerWidth <= 760 ? [[.8, 8], [.8, 11], [.7, 8]] : [[.68, 3], [.86, 4], [.76, 7], [.92, 9]]).forEach(([x, y]) => addChip(Math.round(across * x), top + y));
+      (innerWidth <= 760 ? [[.8, 8], [.8, 11], [.7, 8]] : [[.68, 3], [.86, 4], [.76, 7], [.92, 9]]).forEach(([x, y]) => {
+        // if a starting spot is taken by text, try further down
+        for (let down = 0; down < 8; down++)
+          if (addChip(Math.round(across * x), top + y + down)) break;
+      });
     }
     addEventListener("click", (event) => {
       if (event.target.closest("a, button, p, h1, h2, h3")) return;
@@ -141,6 +170,8 @@
 
     addEventListener("resize", fit);
     fit();
+    // text moves once the web fonts load, so place the starting chips again
+    document.fonts.ready.then(() => { builtWidth = 0; reset(); });
     if (!still) requestAnimationFrame(frame);
 
     menuButton.addEventListener("click", () => {
@@ -160,5 +191,4 @@
     });
 
     const year = document.getElementById("year");
-    if (year) year.textContent = new Date().getFullYear();
-  
+    if (year) year.textContent = new Date().getFullYear();  
